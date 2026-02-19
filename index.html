@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Catálogo Televentas Bimbo - Completo</title>
+
+<style>
+  :root{--accent:#1e88e5;--muted:#666}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f7f7f7;color:#222}
+  header{background:var(--accent);color:#fff;padding:14px 18px;text-align:center;font-size:20px}
+  .wrap{max-width:1100px;margin:18px auto;padding:0 16px 120px}
+
+  /* 📌 PC — catálogo izquierda, carrito derecha */
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 360px;
+    gap:18px;
+    align-items:start;
+  }
+
+  /* 📌 TELÉFONO — Opción B: dos columnas lado a lado */
+  @media(max-width:940px){
+    .grid{
+      grid-template-columns:1fr 1fr;
+    }
+    aside#cartBox{
+      position:static;
+      height:auto;
+      margin-top:0;
+    }
+  }
+
+  #catalogo{display:block}
+  .grupo{margin-top:18px;margin-bottom:8px;font-size:18px;color:var(--accent)}
+  .card{display:flex;gap:12px;align-items:flex-start;background:#fff;padding:12px;border-radius:10px;border:1px solid #e6e6e6;margin-bottom:12px;box-shadow:0 3px 8px rgba(0,0,0,0.04)}
+  .thumb{width:110px;height:110px;border-radius:8px;flex:0 0 110px;background:#f0f0f0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .info{flex:1}
+  .info h3{margin:0;font-size:16px}
+  .meta{font-size:13px;color:var(--muted);margin-top:6px}
+  .controls{margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .controls input[type=number]{width:68px;padding:8px;border-radius:6px;border:1px solid #ccc;text-align:center}
+  .btn{padding:8px 12px;border-radius:8px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+  .btn-secondary{background:#666;color:#fff}
+  .subtotal{margin-top:8px;font-weight:600;color:#333}
+
+  /* 🛒 CARRITO */
+  aside#cartBox{
+    position:sticky;
+    top:20px;
+    background:#fff;
+    border-radius:10px;
+    padding:12px;
+    border:1px solid #e6e6e6;
+    height:70vh;
+    overflow:auto;
+  }
+
+  #listaCarrito{padding:0;margin:0;list-style:none}
+  #listaCarrito li{background:#fafafa;padding:8px;border-radius:8px;margin-bottom:8px;border:1px solid #eee;font-size:14px}
+  #totalGeneral{margin-top:10px;font-weight:700;color:var(--accent);font-size:16px;text-align:right}
+  footer{max-width:1100px;margin:16px auto;text-align:left;color:#666;font-size:13px;padding:0 16px 40px}
+  textarea{width:100%;padding:8px;border-radius:8px;border:1px solid #ddd;margin-top:8px;resize:vertical}
+</style>
+
+</head>
+<body>
+<header>MiBIMBO</header>
+
+<div class="wrap">
+  <div class="grid">
+
+    <main id="catalogoWrapper">
+      <div style="margin-bottom:10px">
+        <input id="search" placeholder="Buscar por nombre o marca..." style="width:100%;padding:10px;border-radius:8px;border:1px solid #ddd" />
+      </div>
+      <div id="catalogo"></div>
+    </main>
+
+    <aside id="cartBox">
+      <h3 style="margin:0 0 8px 0">🛒 Carrito</h3>
+      <ul id="listaCarrito"></ul>
+      <div id="totalGeneral">Total general: $0.00</div>
+      <button id="btnEnviar" style="width:100%;margin-top:10px;background:#25D366;color:#fff;border-radius:8px;padding:10px;border:0;cursor:pointer">
+        Enviar pedido por WhatsApp
+      </button>
+      <p style="margin-top:10px;color:#666;font-size:13px">
+        <strong>Notas:</strong> El primer precio es precio de mayoreo y el segundo es precio sugerido.  
+  En los productos que no aplican cambios la casilla para escribirlos no aparece. 
+      </p>
+    </aside>
+
+  </div>
+</div>
+<footer>
+  <strong>Notas:</strong> El primer precio es precio de mayoreo y el segundo es precio sugerido.  
+  En los productos que no aplican cambios la casilla para escribirlos no aparece. Marca: se muestra en la tarjeta.
+</footer>
+
+<script>
+/*
+  - La lista 'productos' proviene de tu archivo original (se mantiene aquí).
+  - No se muestra la casilla de cambios para los productos en noCambiosLista.
+  - Al cambiar la cantidad se actualiza el subtotal debajo del producto.
+  - El carrito muestra Total general y permite Quitar artículos.
+  - El botón de eliminar del catálogo fue removido.
+*/
+
+/* ------ Lista de productos originales (tomada del archivo que me diste) ------ */
+/* NOTA: este bloque es la lista completa tomada del archivo original. */
+const productos = [
+/* BIMBO */
+{grupo:"BIMBO", nombre:"Bimbuñuelos 69 g 99g FLOW BIM", may:18.26, sug:22, cambio:false, imagen:"https://bimbo-com-mx-assets.s3.amazonaws.com/product_sweet_bread_bimbo/Render_11.png?VersionId=zs2HOXv21yYnzgQY_ewv79eFNsgwwygh"},
+{grupo:"BIMBO", nombre:"Bran Frut Fresa 1p 58g FLOW BIM", may:9.96, sug:12, cambio:false, imagen:"https://bimbo-com-mx-assets.s3.amazonaws.com/product_sweet_bread_bimbo/bf12render.png?VersionId=pUlg3Un8t_fIAXO5jKYuIELPduu1.KJh"},
+{grupo:"BIMBO", nombre:"Bran Frut Piña 1p 58g FLOW BIM", may:9.96, sug:12, cambio:false, imagen:"https://bimbo-com-mx-assets.s3.amazonaws.com/product_sweet_bread_bimbo/render-pi%C3%B1a_0.png?VersionId=q3PEM32ytjezRxz8wWQy_2tUtscxeQhR"},
+{grupo:"BIMBO", nombre:"Colchones Nvo 6p 130g FLOW BIM", may:13.28, sug:16, cambio:false, imagen:"https://bimbo-com-mx-assets.s3.amazonaws.com/product_sweet_bread_bimbo/Render%20empaque.png?VersionId=Q4.fApgfYxFuTyLat5yd4aSKnJmHO4xl"},
+{grupo:"BIMBO", nombre:"Crossantines Chocolate 1p 32g TIRA DE 7 PIEZAS BIM", may:6.64, sug:8, cambio:false, imagen:"https://i0.wp.com/superfenix.mx/wp-content/uploads/2025/08/7503030374019.jpg?fit=800%2C800&ssl=1"},
+{grupo:"BIMBO", nombre:"Donita Espolvoreada 8p 140g FLOW BIM", may:16.91, sug:22, cambio:false, imagen:"https://bimbo-com-mx-assets.s3.amazonaws.com/product_sweet_bread_bimbo/Donitas%20Espolvoreadas.png?VersionId=TWBn4Nr7vCGgHY6CPayLHFus.qmQGG.r"},
+{grupo:"BIMBO", nombre:"Duo Nito 1p 124g BIM", may:23.52, sug:28, cambio:false, imagen:"https://farmaciasklyns.vtexassets.com/arquivos/ids/165900-800-auto?v=637935262891400000&width=800&height=auto&aspect=true"},
+{grupo:"BIMBO", nombre:"Empanizador Crujiente RRP 175g FLOW BIM", may:23.24, sug:28, cambio:false, imagen:"https://bimbo-com-mx-assets.s3.amazonaws.com/product_bread_bimbo/Molido-Crujiente.png?VersionId=JbiSNqheXmqIUpK.IWwe4B0sEkzkZ74G"},
+{grupo:"BIMBO", nombre:"Leche Nito 1p 236ml TBIRK BIM", may:12.45, sug:15, cambio:false, imagen:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmu3uZFzGtAb5RO8z7837TZbkF-l7QoLdTGvsTc59anNBlsIPmn58ERSoIco3Spx66evU&usqp=CAU"},
+{grupo:"BIMBO", nombre:"Mantecadas Chis Choc 6p 190g FLOW BIM", may:26.56, sug:32, cambio:false, imagen:"https://bimbo-com-mx-assets.s3.amazonaws.com/product_sweet_bread_bimbo/Render_4.png?VersionId=v9AsiAGn9KStVvwBZDHLNX.1D2yBW4OC"},
+{grupo:"BIMBO", nombre:"Mantecadas Nuez 6p 184.5g FLOW BIM", may:26.56, sug:32, cambio:false, imagen:"https://bimbo-com-mx-assets.s3.amazonaws.com/product_sweet_bread_bimbo/Render_5.png?VersionId=ItZ1iDpifblb0MJ1icozin9.pPnSD.Dm"},
+  {grupo:"BIMBO", nombre:"Mantecadas Vainilla FLOW BIM", may:26.56, sug:32, cambio:false, imagen:"https://bimbo-com-mx-assets.s3.amazonaws.com/product_sweet_bread_bimbo/Render_6.png?VersionId=cJY3gBqbB8Owzjsk4a3Slxz.4ajpJpKV"},
+{grupo:"BIMBO", nombre:"Mantecadas Vainilla 2p 62.5g TIRA 7 PIEZAS BIM", may:9.96, sug:12, cambio:false, imagen:"https://supermode.com.mx/cdn/shop/files/7501000123094.webp?v=1718728425"},
+{grupo:"BIMBO", nombre:"Nito 12p g 62g FLOW BIM", may:14.11, sug:17, cambio:false, imagen:"https://bimbo-com-mx-assets.s3.amazonaws.com/product_sweet_bread_bimbo/Nito-Sitio%20web-Empaque.png?VersionId=BLPFvA2SPOoSlnNUNhflf6SaAmmnB3En"},
+{grupo:"BIMBO", nombre:"Pan Molido Clasico 210g FLOW BIM", may:23.34, sug:28, cambio:false, imagen:"https://bimbo-com-mx-assets.s3.amazonaws.com/product_bread_bimbo/Molido-Clasico.png?VersionId=TS5yXJ3aP3.sRVK_6Jt4k9IFTNIp1iYD"},
+{grupo:"BIMBO", nombre:"Panque Nuez 1p 280g FLOW BIM", may:34.86, sug:42, cambio:false, imagen:"https://bimbo-com-mx-assets.s3.amazonaws.com/product_sweet_bread_bimbo/nueces.png?VersionId=Sp6Hu5xTdQMYgQFARzsn08hz6eBZVJgp"},
+{grupo:"BIMBO", nombre:"Panque Pasas 1p 280g FLOW BIM", may:34.86, sug:42, cambio:false, imagen:"https://bimbo-com-mx-assets.s3.amazonaws.com/product_sweet_bread_bimbo/pasas.png?VersionId=AcTrNGAP.WS_gXEHNtMYq5ZlJftd3Yrj"},
+{grupo:"BIMBO", nombre:"Panquecito Gota Choc 2p 140g FLOW BIM", may:18.26, sug:22, cambio:false, imagen:"https://bimbo-com-mx-assets.s3.amazonaws.com/product_sweet_bread_bimbo/Render_10.png?VersionId=ILDPYB_JaRCql7mwq5UBk2l1hrHbgj0f"},
+{grupo:"BIMBO", nombre:"Rebanada 2p 55g FLOW BIM", may:8.3, sug:10, cambio:false, imagen:"https://bimbo-com-mx-assets.s3.amazonaws.com/product_sweet_bread_bimbo/Rebanadas.png?VersionId=IQEouHTRrrcc9ty7ZEfq8.f7bMQeXyGS"},
+{grupo:"BIMBO", nombre:"Roles Canela 3p 180g BLISTER BIM", may:20.75, sug:25, cambio:false, imagen:"https://bimbo-com-mx-assets.s3.amazonaws.com/product_sweet_bread_bimbo/Roles-de-Canela.png?VersionId=zYriMO_UWSubYO.NpOfYXlIXY3VbvfNc"},
+{grupo:"BIMBO", nombre:"Roles Glass 3p 205g BLISTER BIM", may:20.75, sug:25, cambio:false, imagen:"https://bimbo-com-mx-assets.s3.amazonaws.com/product_sweet_bread_bimbo/Render_1.png?VersionId=YHE0zwvna.4EySrG9YHG3wxdpmkSKnpk"},
+{grupo:"BIMBO", nombre:"Tostado 1p 20g FLOW BIM", may:28.22, sug:34, cambio:false, imagen:"https://bimbo-com-mx-assets.s3.amazonaws.com/product_bread_bimbo/Tostado-Clasico.png?VersionId=cQarstiGykQVAlu47dk3XEDBjnJrT56m"},
+{grupo:"BIMBO", nombre:"Bimbollos 8p 450g BOLSA BIM", may:43.16, sug:52, cambio:true, imagen:"https://bimbo-com-mx-assets.s3.amazonaws.com/product_bread_bimbo/packs-para-sitio-bollos-clasicos.png?VersionId=uR_mhIDZbdfA0mJmVAzclMo96vIyMVL9"},
+{grupo:"BIMBO", nombre:"Conchas Vainilla 1p 60g FLOW BIM", may:8.30, sug:10, cambio:true, imagen:"https://supermode.com.mx/cdn/shop/files/7500810020456.webp?v=1718728129"},
+{grupo:"BIMBO", nombre:"Donas 6p 158g NCFLOW BIM", may:18.26, sug:22, cambio:true, imagen:"https://bimbo-com-mx-assets.s3.amazonaws.com/product_sweet_bread_bimbo/Donas.png?VersionId=EMoHmhKLFP4TV8LAfX4AwifcMKTL.Dt0"},
+{grupo:"BIMBO", nombre:"Medias Noches 8p 340g BOLSA BIM", may:38.18, sug:46, cambio:true, imagen:"https://bimbo-com-mx-assets.s3.amazonaws.com/product_sweet_bread_bimbo/packs-para-sitio-MN-clasicas.png?VersionId=YKG7qOVnnQYaLxdhejLET0Z40bQEKVDf"},
+{grupo:"BIMBO", nombre:"Pan Blanco 1p 380g BOLSA BIM", may:20.75, sug:25, cambio:true, imagen:"https://www.movil.farmaciasguadalajara.com/wcsstore/FGCAS/wcs/products/1438301_S_1280_F.jpg"},
+{grupo:"BIMBO", nombre:"Pan Blanco 1p 620g BOLSA BIM", may:40.67, sug:49, cambio:true, imagen:"https://bimbo-com-mx-assets.s3.amazonaws.com/product_sweet_bread_bimbo/pan-blanco-render-para-sitio_0.png?VersionId=0Y__2HOxYHS7M_W.Jj6GLzL0uPbOiJ9G"},
+{grupo:"BIMBO", nombre:"Pan Integral 1p 300g BOLSA BIM", may:23.24, sug:28, cambio:true, imagen:"https://www.movil.farmaciasguadalajara.com/wcsstore/FGCAS/wcs/products/1438310_S_1280_F.jpg"},
+{grupo:"BIMBO", nombre:"Pan Integral 1p 620g BOLSA BIM", may:43.16, sug:52, cambio:true, imagen:"https://bimbo-com-mx-assets.s3.amazonaws.com/product_bread_bimbo/integral-nuevo-pack-2025-sitio.png?VersionId=rSaEXH9BuBETBx4jriQMShzb0rMXD4ZH"},
+
+/* MARINELA */
+{grupo:"MARINELA", nombre:"Barritas Fresa 2p 75g FLOW MLA", may:13.44, sug:16, cambio:false, imagen:"https://marinela-com-mx-assets.s3.amazonaws.com/s3fs-public/styles/webp/public/images/2023-10/sabores-barritas-fresa.png.webp?VersionId=gfPVj.4sg4eRteevC11WPJZfwJINEm0s&itok=_ZN1Nq0k"},
+{grupo:"MARINELA", nombre:"Barritas Piña 2p 75g FLOW MLA", may:13.44, sug:16, cambio:false, imagen:"https://marinela-com-mx-assets.s3.amazonaws.com/s3fs-public/styles/webp/public/images/2023-10/sabores-barritas-pina.png.webp?VersionId=bz.DswF4BghB0QiT3BnYxFWtuUDHBT9g&itok=ArYJ7P2N"},
+{grupo:"MARINELA", nombre:"Canelitas 12p 120g FLOW MLA", may:18.48, sug:22, cambio:false, imagen:"https://marinela-com-mx-assets.s3.amazonaws.com/s3fs-public/styles/webp/public/images/2024-07/Canelitas-120g.png.webp?VersionId=2bqxHWwxMC5vfiW.5eysSxjGOTPvGfnT&itok=ne9rVMef"},
+{grupo:"MARINELA", nombre:"Canelitas Bites 5p SP 80g TIRA 5 PIEZAS MLA", may:12.6, sug:15, cambio:false, imagen:"https://marinela-com-mx-assets.s3.amazonaws.com/s3fs-public/styles/webp/public/images/2024-03/canelitas-bites-80g.png.webp?VersionId=saYXCgrj3EG7iYAfSXWr35K7Af7OCjB5&itok=5cSwMIeR"},
+{grupo:"MARINELA", nombre:"Choco Roles 25pct Mas 2p 100g FLOW MLA", may:18.26, sug:22, cambio:false, imagen:"https://marinela-com-mx-assets.s3.amazonaws.com/s3fs-public/styles/webp/public/images/2024-03/chocoroles-pastelitos-80g.png.webp?VersionId=OBw3_9xKCeY4XFNma1TzxNkoCeRgvRu8&itok=ouBXN1JC"},
+{grupo:"MARINELA", nombre:"Duo Mini Pay Nuez 96g MTB MLA", may:20.75, sug:25, cambio:false, imagen:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRm3JBeaZhcbPyuDTnMBo2sFPAFQqNzy6oFjQ&s"},
+{grupo:"MARINELA", nombre:"Duo Mini Pay Piña 110g MTB MLA", may:20.75, sug:25, cambio:false, imagen:"https://www.movil.farmaciasguadalajara.com/wcsstore/FGCAS/wcs/products/1318608_S_1280_F.jpg"},
+{grupo:"MARINELA", nombre:"Gansito 1p 50g Cap FLOW MLA", may:14.94, sug:18, cambio:false, imagen:"https://superdtodo.com/assets/uploads/307f43c1db5b0530c62251523e9877be.png"},
+{grupo:"MARINELA", nombre:"Lors CP 10p 98g MTB MLA", may:15.12, sug:18, cambio:false, imagen:"https://superdtodo.com/assets/uploads/0e9924075b3a0c9500387fed3bd9179b.png"},
+{grupo:"MARINELA", nombre:"Maxi Polvorones Ne 1p 310g TUBO MLA", may:26.88, sug:32, cambio:false, imagen:"https://hebmx.vtexassets.com/arquivos/ids/797343-800-800?v=638521852591770000&width=800&height=800&aspect=true"},
+{grupo:"MARINELA", nombre:"Maxitubo Canelitas Ne 1p 224g TUBO MLA", may:26.88, sug:32, cambio:false, imagen:"https://marinela-com-mx-assets.s3.amazonaws.com/s3fs-public/styles/webp/public/images/2024-03/maxitubo-canelitas.png.webp?VersionId=F3SuT2zjlV5en_ZxV1No5gQoQcmayA_i&itok=ezch7owk"},
+{grupo:"MARINELA", nombre:"Maxitubo Principe Ne 1p 210g TUBO MLA", may:26.88, sug:32, cambio:false, imagen:"https://marinela-com-mx-assets.s3.amazonaws.com/s3fs-public/styles/webp/public/images/2024-03/pri%CC%81ncipe-maxitubo-310g.png.webp?VersionId=Cg_D_LWIN1Fdb3u8fBh87VirhKrXn8R8&itok=iYvwVvgk"},
+{grupo:"MARINELA", nombre:"Maxitubo Sponch 1p 180g FLOW MLA", may:26.88, sug:32, cambio:false, imagen:"https://marinela-com-mx-assets.s3.amazonaws.com/s3fs-public/styles/webp/public/images/2024-03/sponch-fresa-galletas-maxitubo-180g.png.webp?VersionId=lNYhEGpAEySpxcGWe.4zQ261LF3_fPrs&itok=QS1J9ZN6"},
+{grupo:"MARINELA", nombre:"Maxitubo Triki Trakes Ne 1p 215g TUBO MLA", may:26.88, sug:32, cambio:false, imagen:"https://marinela-com-mx-assets.s3.amazonaws.com/s3fs-public/styles/webp/public/images/2024-03/trikitrakes-galletas-maxitubo-215g.png.webp?VersionId=taHaDCessGp6UP.wUxeMIUoO.coz301v&itok=2BHm8QBA"},
+{grupo:"MARINELA", nombre:"Mini Barrita Fresa 1p 22g FLOW MLA", may:26.88, sug:32, cambio:false, imagen:"https://marinela-com-mx-assets.s3.amazonaws.com/s3fs-public/styles/webp/public/images/2024-03/barritas-mini-maxitubo-225gr.png.webp?VersionId=8IyaSjQLChbDbKF3apPGCjiOBvS9Terb&itok=gkZT8gpw"},
+{grupo:"MARINELA", nombre:"Mini Gansito Ne 1p 24g FLOW CAJA 12 PIEZAS MLA", may:6.64, sug:8, cambio:false, imagen:"https://marinela-com-mx-assets.s3.amazonaws.com/s3fs-public/styles/webp/public/images/2024-03/gansito-pastelito-mini-24gr.png.webp?VersionId=akVFTL9_BwNOFdGKp5bwvkkPdsXiHa3E&itok=OEqvz-i_"},
+{grupo:"MARINELA", nombre:"Pastelito Hersheys 1p 40g FLOW CAJA 10 PIEZAS MLA", may:11.62, sug:14, cambio:false, imagen:"https://alsuper.online/products/503208.png"},
+{grupo:"MARINELA", nombre:"Pinguinos 2p 80g CJ MLA", may:18.26, sug:22, cambio:false, imagen:"https://marinela-com-mx-assets.s3.amazonaws.com/s3fs-public/styles/webp/public/images/2024-03/pingu%CC%88ino-pastelito-80gr.png.webp?VersionId=jvMCaPMHHDYc55ES8_B3HE9jZFLpjUW0&itok=suSUutuh"},
+{grupo:"MARINELA", nombre:"Polvorones 8p 144g FLOW MLA", may:18.48, sug:22, cambio:false, imagen:"https://i5.walmartimages.com.mx/gr/images/product-images/img_large/00000007500225L.jpg"},
+{grupo:"MARINELA", nombre:"Principe Avellana 12p 126g FLOW MLA", may:18.48, sug:22, cambio:false, imagen:"https://www.movil.farmaciasguadalajara.com/wcsstore/FGCAS/wcs/products/1255673_S_1280_F.jpg"},
+{grupo:"MARINELA", nombre:"Principe Chocolate 12p 126g FLOW MLA", may:18.48, sug:22, cambio:false, imagen:"https://marinela-com-mx-assets.s3.amazonaws.com/s3fs-public/styles/webp/public/images/2024-03/pri%CC%81ncipe-chocolate-galletas-147g.png.webp?VersionId=yZGS3wQAV9SZzGrfJu8PeZ65jgxnydUe&itok=R8GCpYCd"},
+{grupo:"MARINELA", nombre:"Rocko TIRA 10 PIEZAS40g MTA MLA", may:8.4, sug:10, cambio:false, imagen:"https://superdtodo.com/assets/uploads/9b97206044999a8ecbe436cf0ed64484.png"},
+{grupo:"MARINELA", nombre:"Sponch 8p 120g FLOW MLA", may:18.48, sug:22, cambio:false, imagen:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQaFCGOi6Yrbt0mLFTloYLIifN0o48Cnhsu5g&s"},
+{grupo:"MARINELA", nombre:"Sponch Fresa 7p 45g TIRA 7 PIEZAS MLA", may:7.78, sug:9, cambio:false, imagen:"https://marinela-com-mx-assets.s3.amazonaws.com/s3fs-public/styles/webp/public/images/2024-03/sponch-fresa-galletas-60g.png.webp?VersionId=sRq87Uv_TnBXgQ4FX3Gw6KQY_YKE21hO&itok=H7aiDbfV"},
+{grupo:"MARINELA", nombre:"Suavicremas Fresa 12p 100g FLOW MLA", may:16.8, sug:20, cambio:false, imagen:"https://www.movil.farmaciasguadalajara.com/wcsstore/FGCAS/wcs/products/1315706_S_1280_F.jpg"},
+{grupo:"MARINELA", nombre:"Submarinos Chocolate 3p 105g FLOW MLA", may:16.6, sug:20, cambio:false, imagen:"https://i5.walmartimages.com.mx/mg/gm/3pp/asr/d8bfd834-3971-445a-b9a7-b1e9138e2785.ecd9db2a6398bbbc02b4281d11525afc.jpeg?odnHeight=2000&odnWidth=2000&odnBg=ffffff"},
+{grupo:"MARINELA", nombre:"Submarinos Fresa 3p 105g FLOW MLA", may:16.6, sug:20, cambio:false, imagen:"https://i5.walmartimages.com.mx/mg/gm/3pp/asr/21716a6f-74fc-4135-b5b4-e17fbf81b0cc.44de51b0c6ebb6b04dfbe2ccfa07e276.jpeg?odnHeight=612&odnWidth=612&odnBg=FFFFFF"},
+{grupo:"MARINELA", nombre:"Submarinos Vainilla 3p 105g FLOW MLA", may:16.6, sug:20, cambio:false, imagen:"https://i5.walmartimages.com.mx/mg/gm/3pp/asr/a2a2a7db-acb3-4d48-9508-a84cd8ebbc9a.857e87659518ccff6ee01c3a27415d1a.jpeg?odnHeight=2000&odnWidth=2000&odnBg=ffffff"},
+{grupo:"MARINELA", nombre:"Triki Trakes Bites SP 5p 80g TIRA 5 PIEZAS MLA", may:12.6, sug:15, cambio:false, imagen:"https://i5.walmartimages.com.mx/gr/images/product-images/img_large/00750303299139L.jpg?odnHeight=612&odnWidth=612&odnBg=FFFFFF&format=avif"},
+{grupo:"MARINELA", nombre:"Plativolos CP 10p 90g CJ MLA", may:15.12, sug:18, cambio:false, imagen:"https://i5.walmartimages.com.mx/mg/gm/3pp/asr/43ee9592-0134-4a7b-998f-18d6e0a83b66.5997d3fafe306a8e953dc2c85b6ef089.jpeg?odnHeight=2000&odnWidth=2000&odnBg=ffffff"},
+{grupo:"MARINELA", nombre:"Triki 10p 86g TIRA MLA", may:16.8, sug:20, cambio:false, imagen:"https://lagranbodega.vteximg.com.br/arquivos/ids/304292-1000-1000/75002268.jpg?v=638883879937100000"},
+
+/* LARA */
+{grupo:"LARA", nombre:"Animalitos Karamelo 1p 200g FLOW LAR", may:18.48, sug:22, cambio:false, imagen:"https://hebmx.vtexassets.com/arquivos/ids/773004-300-300?v=638521828353770000&width=300&height=300&aspect=true"},
+{grupo:"LARA", nombre:"Canapinas 1p 140g TUBO LAR", may:16.8, sug:20, cambio:false, imagen:"https://hebmx.vtexassets.com/arquivos/ids/850269-300-300?v=638480032896600000&width=300&height=300&aspect=true"},
+{grupo:"LARA", nombre:"Deliciosas Bombon 1p 170g FLOW LAR", may:25.2, sug:30, cambio:false, imagen:"https://hebmx.vtexassets.com/arquivos/ids/773005-300-300?v=638521828355630000&width=300&height=300&aspect=true"},
+{grupo:"LARA", nombre:"Deliciosas Chochitos 1p 230g FLOW LAR", may:23.52, sug:28, cambio:false, imagen:"https://hebmx.vtexassets.com/arquivos/ids/773003-300-300?v=638521828352200000&width=300&height=300&aspect=true"},
+{grupo:"LARA", nombre:"Deliciosas ChocoChispas 1p 130g FLOW LAR", may:16.8, sug:20, cambio:false, imagen:"https://superdtodo.com/assets/uploads/2769b0055f75b835966567a062de5400.png"},
+  {grupo:"LARA", nombre:"Deliciosas ChocoChispas 1p 230g FLOW LAR", may:16.8, sug:20, cambio:false, imagen:"https://hebmx.vtexassets.com/arquivos/ids/773001-300-300?v=638521828349300000&width=300&height=300&aspect=true"},
+{grupo:"LARA", nombre:"Deliciosas ChocoChispas 6p 60g TIRA 6 PIEZAS LAR", may:8.4, sug:10, cambio:false, imagen:"https://images.rappi.com.mx/products/690912528478_zmaypzrejokm_507356913126_rlfbegzbvalx_1200606_1.jpeg?d=900x750&e=webp&q=30"},
+{grupo:"LARA", nombre:"Deliciosas Vainilla 1p 130g FLOW LAR", may:16.8, sug:20, cambio:false, imagen:"https://superalfred.com/wp-content/uploads/00750103049046L.webp"},
+{grupo:"LARA", nombre:"Deliciosas Vainilla 6p 60g TIRA 6 PIEZAS LAR", may:8.4, sug:10, cambio:false, imagen:"https://i5.walmartimages.com/asr/cb703191-b1d7-463b-9bad-bb03fd24673a.6debb559af47d1bcd99fc086add3155c.jpeg?odnHeight=612&odnWidth=612&odnBg=FFFFFF"},
+{grupo:"LARA", nombre:"Deliciosas Vainilla PC 1p 230g FLOW LAR", may:23.52, sug:28, cambio:false, imagen:"https://hebmx.vtexassets.com/arquivos/ids/773000-300-300?v=638521828346970000&width=300&height=300&aspect=true"},
+{grupo:"LARA", nombre:"Magnas CP 1p 200g TUBO LAR", may:21, sug:25, cambio:false, imagen:"https://farmaciagloria.mx/4582-large_default/galleta-lara-magnas-de-200-g.webp"},
+{grupo:"LARA", nombre:"Marias SP 1p 170g TUBO LAR", may:15.12, sug:18, cambio:false, imagen:"https://http2.mlstatic.com/D_Q_NP_610477-MLA79920380029_102024-O.webp"},
+
+/* QE */
+{grupo:"QE", nombre:"Choxs 6p 81g FLOW QE", may:10.08, sug:12, cambio:false, imagen:"https://carnemart.com/wp-content/uploads/2025/10/303812.jpg"},
+
+/* SUANDY */
+{grupo:"SUANDY", nombre:"Pastisetas Originales 12p 90g FLOW SUA", may:23.52, sug:28, cambio:false, imagen:"https://i5.walmartimages.com/asr/106a2522-faaf-4fc5-bd2f-7513c54f09ea.933b717fbf2350502e9649e3b6f9d339.jpeg?odnHeight=612&odnWidth=612&odnBg=FFFFFF"},
+  
+
+/* TÍA ROSA */
+{grupo:"TÍA ROSA", nombre:"Bigotes Chocolate 1p 80g FLOW TR", may:13.28, sug:16, cambio:false, imagen:"https://tiarosa-com-mx-assets.s3.amazonaws.com/s3fs-public/2025-11/Bigotes%20%28346X346%29.png?VersionId=V9yfy1R.ONvCImaf45fabfhQH8TBQxmn"},
+{grupo:"TÍA ROSA", nombre:"Cuernitos NF Cp 2p 100g FLOW TR", may:16.6, sug:20, cambio:false, imagen:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRxdjbOh0-9-eTEobLsPHJ_9ZTzrLRyBWAAgw&s"},
+{grupo:"TÍA ROSA", nombre:"Divididas En Tiras Doraditas 1p 127g FLOW TR", may:14.94, sug:18, cambio:false, imagen:"https://tiarosa-com-mx-assets.s3.amazonaws.com/s3fs-public/2025-11/Doraditas%20%28346X346%29.png?VersionId=bI8WAwHJKz0E.Fo5eU0tx1bQFlVJqNX5"},
+  {grupo:"TÍA ROSA", nombre:"Doraditas 58g TIRA 7 PIEZAS FLOW TR", may:14.94, sug:18, cambio:false, imagen:"https://i5.walmartimages.com/asr/26a99cf8-5453-4cdf-bd58-fe498c8de43e.1ed2e8dfa9b6b7e99e1e98201c8bb148.jpeg"},
+{grupo:"TÍA ROSA", nombre:"Mantecada Vainilla 3p 157.5g FLOW TR", may:21.58, sug:26, cambio:false, imagen:"https://farmaciasklyns.vtexassets.com/arquivos/ids/167114/7501030456322.png?v=637935267807830000"},
+{grupo:"TÍA ROSA", nombre:"Mantecada Vainilla 6p 52.5g TIRA 6 PIEZAS TR", may:8.3, sug:10, cambio:false, imagen:"https://tiarosa-com-mx-assets.s3.amazonaws.com/s3fs-public/2025-11/Mantecadas%20%28346X346%29.png?VersionId=Vlqs2gc0liPtBQVay2sQL2JAJ5sbe_4b"},
+{grupo:"TÍA ROSA", nombre:"Pastitas Cuadradas 7p 54g TIRA 7 PIEZAS TR", may:10.08, sug:12, cambio:false, imagen:"https://tiarosa-com-mx-assets.s3.amazonaws.com/s3fs-public/2024-01/Principal-346.png?VersionId=TZ79993_nA3yGOeRy1qoJ00.A5gZfjX8"},
+{grupo:"TÍA ROSA", nombre:"Polvoroncitos Caseros Panera 1p 300g BLISTER TR", may:15.12, sug:18, cambio:false, imagen:"https://deliclub.mx/images/thumbs/0003176_polvoroncitos-caseros-tia-rosa-300g-c20_550.jpeg"},
+{grupo:"TÍA ROSA", nombre:"Tartinas Fresa 8p 133.3g FLOW TR", may:16.8, sug:20, cambio:false, imagen:"https://tiarosa-com-mx-assets.s3.amazonaws.com/s3fs-public/2021-02/Tartinas%20Fresa.png?VersionId=7omhZLcCVKZGgPpl.mKlI7XyrYol4rMB"},
+{grupo:"TÍA ROSA", nombre:"Tortillinas 15p 382.5g NC BOLSA TR", may:20.75, sug:25, cambio:false, imagen:"https://i5.walmartimages.com.mx/gr/images/product-images/img_large/00750081003662L.jpg?odnHeight=612&odnWidth=612&odnBg=FFFFFF"},
+  
+
+/* MILPA REAL Y DEL HOGAR */
+{grupo:"MILPA REAL / DEL HOGAR", nombre:"Tortillas 15p 300g Prom2 BOLSA DH", may:15.12, sug:18, cambio:false, imagen:"https://www.movil.farmaciasguadalajara.com/wcsstore/FGCAS/wcs/products/1430785_S_1280_F.jpg"},
+{grupo:"MILPA REAL / DEL HOGAR", nombre:"Totopos 1p 320g N FLOW DH", may:27.06, sug:33, cambio:false, imagen:"https://http2.mlstatic.com/D_NQ_NP_818840-MLA99830639133_112025-O.webp"},
+{grupo:"MILPA REAL / DEL HOGAR", nombre:"Tostada Ondulada Nc 30p 360g TUBO MR", may:30.34, sug:37, cambio:false, imagen:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTHyyXAnSARoQeWIk3nb_Zjyv13qRFFhiRV6Q&s"},
+
+/* SANISSIMO */
+{grupo:"SANISSIMO", nombre:"Pp Salmas 8p 144g CJ SAN", may:25.11, sug:31, cambio:false, imagen:"https://superlavioleta.com/cdn/shop/products/TOSTADAS_SANISSIMO_BIMBO_SALMAS_144GR_1200x1200.png?v=1750098510"},
+{grupo:"SANISSIMO", nombre:"Tostada Clasica 1p 216g FLOW SAN", may:29.16, sug:36, cambio:false, imagen:"https://superlavioleta.com/cdn/shop/files/Tostada_Sanissimo_Bimbo_Horneada_216_gr.png?v=1752851176"},
+
+/* WONDER */
+{grupo:"WONDER", nombre:"Wonder 100 conAjonjoli 1p 567g 5 BOLSA WON", may:46.48, sug:56, cambio:true, imagen:"https://lagranbodega.vteximg.com.br/arquivos/ids/301029-1000-1000/7501030478409.jpg?v=638580444296830000"}
+];
+/* --------------------------------------------------------------------------- */
+
+/* Productos para los que NO debe aparecer la casilla de cambios */
+const noCambiosLista = [
+  "Bimbollos 8p 450g BOLSA BIM",
+  "Conchas Vainilla 1p 60g FLOW BIM",
+  "Donas 6p 158g NCFLOW BIM",
+  "Medias Noches 8p 340g BOLSA BIM",
+  "Pan Blanco 1p 380g BOLSA BIM",
+  "Pan Blanco 1p 620g BOLSA BIM",
+  "Pan Integral 1p 300g BOLSA BIM",
+  "Pan Integral 1p 620g BOLSA BIM",
+  "Wonder 100 conAjonjoli 1p 567g 5 BOLSA WON"
+];
+
+/* Mapear al formato usado en la versión reestilizada */
+const productosMapeados = productos.map(p => ({
+  marca: p.grupo,
+  nombre: p.nombre,
+  may: p.may,
+  sugerido: p.sug,
+  imagen: p.imagen,
+  sinCambios: noCambiosLista.includes(p.nombre)
+}));
+
+/* Estado del carrito */
+let carrito = [];
+
+/* Helpers */
+function slugForId(nombre){
+  return nombre.replace(/[^a-z0-9]/gi,'_').toLowerCase();
+}
+
+/* Renderizado del catálogo */
+function renderCatalogo(filter=''){
+  const cont = document.getElementById('catalogo');
+  cont.innerHTML = '';
+  let currentGroup = '';
+  const q = filter.trim().toLowerCase();
+  productosMapeados.forEach(p=>{
+    if(q && !p.nombre.toLowerCase().includes(q) && !p.marca.toLowerCase().includes(q)) return;
+    if(p.marca !== currentGroup){
+      currentGroup = p.marca;
+      const h = document.createElement('div');
+      h.className = 'grupo';
+      h.innerText = currentGroup;
+      cont.appendChild(h);
+    }
+
+    const idSafe = slugForId(p.nombre);
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    // thumb
+    const thumb = document.createElement('div');
+    thumb.className = 'thumb';
+    const img = document.createElement('img');
+    img.alt = p.nombre;
+    img.src = p.imagen;
+    img.onerror = function(){ this.style.display='none'; this.parentElement.innerText = 'Sin imagen' };
+    thumb.appendChild(img);
+
+    // info
+    const info = document.createElement('div');
+    info.className = 'info';
+    info.innerHTML = `<h3>${p.nombre}</h3>
+      <div class="meta">Marca: ${p.marca} — Mayoreo: $${p.may} — Sugerido: $${p.sugerido}</div>`;
+
+    // controls
+    const controls = document.createElement('div');
+    controls.className = 'controls';
+    // piezas input
+    const inputPz = document.createElement('input');
+    inputPz.type = 'number';
+    inputPz.min = 0;
+    inputPz.value = 0;
+    inputPz.id = 'pz-' + idSafe;
+    inputPz.oninput = ()=> actualizarSubtotal(idSafe);
+    // buttons
+    const btnMinus = document.createElement('button');
+    btnMinus.className = 'btn-secondary';
+    btnMinus.textContent = '-';
+    btnMinus.onclick = ()=> { inputPz.value = Math.max(0, parseInt(inputPz.value)||0 - 1); actualizarSubtotal(idSafe); };
+    const btnPlus = document.createElement('button');
+    btnPlus.className = 'btn-secondary';
+    btnPlus.textContent = '+';
+    btnPlus.onclick = ()=> { inputPz.value = (parseInt(inputPz.value)||0) + 1; actualizarSubtotal(idSafe); };
+    const btnAdd = document.createElement('button');
+    btnAdd.className = 'btn';
+    btnAdd.textContent = 'Agregar';
+    btnAdd.onclick = ()=> agregarCarrito(idSafe);
+
+    controls.appendChild(btnMinus);
+    controls.appendChild(inputPz);
+    controls.appendChild(btnPlus);
+    controls.appendChild(btnAdd);
+
+    // subtotal area
+    const subDiv = document.createElement('div');
+    subDiv.className = 'subtotal';
+    subDiv.id = 'sub-' + idSafe;
+    subDiv.innerText = 'Subtotal: $0.00';
+
+    // cambio textarea only if allowed
+    let cambioArea = null;
+    if(!p.sinCambios){
+      cambioArea = document.createElement('textarea');
+      cambioArea.id = 'chg-' + idSafe;
+      cambioArea.placeholder = 'Cambios (opcional)';
+    } else {
+      // add a small label so user sees it's SIN CAMBIOS
+      const label = document.createElement('div');
+      label.style.marginTop = '8px';
+      label.style.fontSize = '13px';
+      label.style.fontWeight = '600';
+      label.style.color = '#b85c00';
+      label.innerText = 'SIN CAMBIOS';
+      info.appendChild(label);
+    }
+
+    info.appendChild(controls);
+    info.appendChild(subDiv);
+    if(cambioArea) info.appendChild(cambioArea);
+
+    card.appendChild(thumb);
+    card.appendChild(info);
+    cont.appendChild(card);
+  });
+}
+
+/* actualizar subtotal */
+function actualizarSubtotal(idSafe){
+  const prod = productosMapeados.find(p=>slugForId(p.nombre)===idSafe);
+  const pz = parseInt(document.getElementById('pz-'+idSafe).value) || 0;
+  const sub = prod.may * pz;
+  document.getElementById('sub-'+idSafe).innerText = 'Subtotal: $' + sub.toFixed(2);
+}
+
+/* agregar al carrito (robusto si no existe campo de cambios) */
+function agregarCarrito(idSafe){
+  const prod = productosMapeados.find(p=>slugForId(p.nombre)===idSafe);
+  const piezas = parseInt(document.getElementById('pz-'+idSafe).value) || 0;
+  if(piezas <= 0){ alert('Ingresa piezas mayor que 0'); return; }
+  const chgEl = document.getElementById('chg-'+idSafe);
+  const cambio = chgEl ? chgEl.value.trim() || 'Sin cambios' : 'Sin cambios';
+
+  carrito.push({ nombre: prod.nombre, marca: prod.marca, may: prod.may, piezas, cambio });
+  mostrarCarrito();
+  // opcional: reset cantidad a 0 y subtotal
+  document.getElementById('pz-'+idSafe).value = 0;
+  actualizarSubtotal(idSafe);
+}
+
+/* mostrar carrito y total general */
+function mostrarCarrito(){
+  const lista = document.getElementById('listaCarrito');
+  lista.innerHTML = '';
+  let totalGen = 0;
+  carrito.forEach((it, idx)=>{
+    const totalItem = it.may * it.piezas;
+    totalGen += totalItem;
+    const li = document.createElement('li');
+    li.innerHTML = `<strong>${it.nombre}</strong><br>${it.piezas} pz × $${it.may.toFixed(2)} = $${totalItem.toFixed(2)}<br><small>Cambios: ${it.cambio}</small>`;
+    const btnQ = document.createElement('button');
+    btnQ.textContent = 'Quitar';
+    btnQ.style.cssText = 'margin-left:8px;padding:6px;border-radius:6px;border:0;background:#ff4d4d;color:#fff;cursor:pointer';
+    btnQ.onclick = ()=> { carrito.splice(idx,1); mostrarCarrito(); };
+    li.appendChild(btnQ);
+    lista.appendChild(li);
+  });
+  document.getElementById('totalGeneral').innerText = 'Total general: $' + totalGen.toFixed(2);
+}
+
+/* envío por WhatsApp */
+document.getElementById('btnEnviar').addEventListener('click', enviarPedidoWhatsApp);
+function enviarPedidoWhatsApp() {
+
+    if (carrito.length === 0) {
+        alert("El carrito está vacío");
+        return;
+    }
+
+    let mensaje = "📦 *PEDIDO NUEVO*\n=========================\n\n";
+
+    let totalGeneral = 0;
+
+    carrito.forEach(item => {
+        const subtotal = (item.may * item.piezas).toFixed(2);
+        totalGeneral += parseFloat(subtotal);
+
+        mensaje +=
+            `*${item.nombre}*\n` +
+            `*Cantidad:* ${item.piezas}\n` +
+            `*Precio c/u:* $${item.may.toFixed(2)}\n` +
+            `*Subtotal:* $${subtotal}\n` +
+            `*Cambios:* ${item.cambio}\n` +
+            `-------------------------\n\n`;
+    });
+
+    mensaje += `🧾 *TOTAL GENERAL:* $${totalGeneral.toFixed(2)}\n`;
+    mensaje += "¡Gracias por su pedido!";
+
+    const numeroWhatsApp = "522207413335"; // Cambia por tu número real
+    const url = "https://wa.me/" + numeroWhatsApp + "?text=" + encodeURIComponent(mensaje);
+
+    window.open(url, "_blank");
+}
+
+/* búsqueda */
+document.getElementById('search').addEventListener('input', function(){ renderCatalogo(this.value); });
+
+/* render inicial */
+renderCatalogo();
+</script>
+</body>
+</html>
